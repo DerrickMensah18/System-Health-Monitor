@@ -25,3 +25,29 @@ A Bash-based system monitoring tool that generates timestamped reports of CPU us
 $$
 \text{Memory utilization} = \frac{\text{Used memory}}{\text{Total memory}} \times 100
 $$
+
+10. **Disk storage**: Persistent storage used to store files, applications and operating system data.
+
+11. **Disk capacity**: The total storage space of a disk or filesystem.
+
+12. **Disk usage**: The amount of storage space currently occupied.
+
+13. **Available disk space**: The storage space available for additional data.
+
+14. **Disk utilization (space)**: The percentage of filesystem capacity occupied.
+
+15. **Mount point**: A directory through which a filesystem is accessed.
+
+16. **System uptime**: The amount of time a system has been running since it was last started.
+
+17. **Downtime**: A period during which a system or service is unavailable.
+
+18. **Availability**: The proportion of time a system or service is operational and accessible when needed.
+
+19. **Load average**: The average number of tasks running, waiting for CPU time, or in uninterruptible sleep over a particular interval on Linux.
+
+20. **Process CPU usage**: A measure of CPU resources consumed by an individual process.
+
+21. **Process memory usage**: The amount or percentage of physical memory occupied by a process.
+
+22. **Process monitoring**: Observing running processes, their states and resource consumption.
