@@ -224,6 +224,6 @@ $$
 
 **Derrick Mensah**
 
-Computer Science Student, Berea College
+Computer Science Major, Berea College
 
 [GitHub](https://github.com/DerrickMensah18)
