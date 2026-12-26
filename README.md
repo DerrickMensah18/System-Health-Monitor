@@ -106,11 +106,7 @@ Thresholds can be modified in the `check_health()` function.
 
 ## Sample Output
 
-## Sample Output
-
 ![System Health Monitor Report](assets/image.png)
-
-The above is an abbreviated illustrative report.
 
 ## Log Retention
 
