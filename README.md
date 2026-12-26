@@ -1,7 +1,168 @@
 # System Health Monitor
 
-A Bash-based system monitoring tool that generates timestamped reports of CPU usage, memory usage, disk usage, uptime and running processes.
+A lightweight, automated Linux system monitoring tool built with Bash. It collects system resource metrics, detects high resource utilization, generates timestamped health reports, and automatically removes outdated logs.
 
+## Overview
+
+System Health Monitor simplifies Linux system monitoring by automating routine health checks. Instead of manually executing multiple Linux commands, users can generate a comprehensive report through a single script or schedule recurring reports using Cron.
+
+## Features
+
+- **CPU Monitoring:** Tracks CPU utilization and idle percentage.
+- **Memory Monitoring:** Collects total, used, free, and available memory.
+- **Disk Monitoring:** Tracks root filesystem usage and available storage.
+- **System Uptime:** Reports system uptime and boot time.
+- **Process Monitoring:** Identifies the five highest CPU and memory-consuming processes.
+- **Health Alerts:** Detects resource utilization exceeding predefined thresholds.
+- **Automated Reporting:** Generates timestamped log files.
+- **Cron Scheduling:** Supports recurring system health checks.
+- **Log Retention:** Automatically removes health reports older than seven days.
+- **Integration Testing:** Verifies script execution, report contents, and log retention.
+
+## Technologies
+
+- Bash
+- Linux / Ubuntu
+- Cron
+- AWK
+- GNU Coreutils
+- Git and GitHub
+
+## Project Structure
+
+```
+System-Health-Monitor/
+├── health_monitor.sh
+├── test_monitor.sh
+├── reports/
+├── .gitignore
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Linux environment or Windows Subsystem for Linux (WSL)
+- Bash
+- Standard Linux command-line utilities
+- Cron for automated execution
+
+### Installation
+
+```bash
+git clone https://github.com/DerrickMensah18/System-Health-Monitor.git
+cd System-Health-Monitor
+chmod +x health_monitor.sh test_monitor.sh
+```
+
+### Manual Execution
+
+```bash
+./health_monitor.sh
+```
+
+Reports are automatically saved in the `reports/` directory.
+
+### Automated Execution
+
+Start the Cron service if it is not already running:
+
+```bash
+sudo service cron start
+```
+
+Find the absolute path to the script:
+
+```bash
+realpath health_monitor.sh
+```
+
+Open your crontab:
+
+```bash
+crontab -e
+```
+
+Add the following entry, replacing the example path with your actual script path:
+
+```bash
+*/5 * * * * /bin/bash /absolute/path/health_monitor.sh > /dev/null
+```
+
+This schedules a health report every five minutes.
+
+To disable automated execution, comment out or remove the scheduled entry using `crontab -e`.
+
+## Health Warning Thresholds
+
+| Resource | Warning Threshold |
+|---|---:|
+| CPU utilization | 80% |
+| Memory utilization | 80% |
+| Disk utilization | 85% |
+
+Thresholds can be modified in the `check_health()` function.
+
+## Sample Output
+
+## Sample Output
+
+![System Health Monitor Report](assets/image.png)
+
+The above is an abbreviated illustrative report.
+
+## Log Retention
+
+The monitor implements a seven-day log retention policy. During execution, it identifies and removes outdated health reports while preserving recent reports and unrelated files.
+
+The retention period can be configured in the `cleanup_old_reports()` function.
+
+## Testing
+
+Run the integration testing suite:
+
+```bash
+./test_monitor.sh
+```
+
+The test suite verifies:
+
+- Bash syntax validity
+- Successful script execution
+- Report generation
+- Required report sections
+- Automatic removal of outdated reports
+- Preservation of recent and unrelated files
+
+## System Limitations
+
+- When executed through WSL, the monitor primarily reports metrics from the Linux environment rather than the entire Windows host.
+- Cron requires the Linux environment and scheduling service to remain operational.
+- Health warnings are recorded locally; external notifications are not currently supported.
+- Process CPU percentages represent average usage over process lifetimes rather than instantaneous measurements.
+
+## Future Improvements
+
+- Email and Slack notifications
+- JSON and CSV report exports
+- Historical resource utilization analysis
+- System monitoring dashboard
+- Configurable command-line arguments
+- Docker support
+
+## Learning Outcomes
+
+Through this project, I explored:
+
+- Linux system administration and resource monitoring
+- Process management
+- Bash scripting and modular programming
+- Standard streams, pipes, and redirection
+- Error handling and exit statuses
+- Scheduled task automation
+- Log lifecycle management
+- Automated integration testing
 
 # Relevant Concepts
 1. **System Health Report**: A summary of the current operational condition of a server or compuer, including resource usage, and running processes.
@@ -51,3 +212,18 @@ $$
 21. **Process memory usage**: The amount or percentage of physical memory occupied by a process.
 
 22. **Process monitoring**: Observing running processes, their states and resource consumption.
+
+23. **Cron**: is a time-based task scheduler in Linux that automatically executes commands or scripts at specified time. It's a scheduling service.
+
+24. **Cron job**: An individual scheduled task.
+
+25. **Crontab**: A configuration containing scheduled tasks.
+26. **Daemon**: A background process that provides a service.
+
+## Author
+
+**Derrick Mensah**
+
+Computer Science Student, Berea College
+
+[GitHub](https://github.com/DerrickMensah18)

@@ -1,4 +1,6 @@
 #!/bin/bash
+set -euo pipefail
+export LC_ALL=C
 
 # System Health Monitor
 # Collects systems metrics and generates a timestamped report
@@ -8,10 +10,14 @@ initialize(){
     HOSTNAME=$(hostname)
 
     FILE_TIMESTAMP=$(date "+%Y-%m-%d_%H-%M-%S")
-    REPORT_DIR="reports"
+    SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    REPORT_DIR="$SCRIPT_DIR/reports"
     REPORT_FILE="${REPORT_DIR}/health_${FILE_TIMESTAMP}.log"
 
-    mkdir -p "$REPORT_DIR"
+    if ! mkdir -p "$REPORT_DIR"; then
+        echo "Error: Unable to create report directory" >&2
+        exit 1
+    fi
 }
 
 collect_cpu(){
@@ -46,8 +52,43 @@ collect_uptime(){
 
 collect_processes(){
     PROCESS_COUNT=$(ps -e --no-headers | wc -l)
-    TOP_CPU_PROCESSES=$(ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | head -n 6)
-    TOP_MEM_PROCESSES=$(ps -eo pid,user,comm,%cpu,%mem --sort=-%mem | head -n 6)
+    TOP_CPU_PROCESSES=$(ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | awk 'NR <= 6')
+    TOP_MEM_PROCESSES=$(ps -eo pid,user,comm,%cpu,%mem --sort=-%mem | awk 'NR <= 6')
+}
+
+check_health(){
+    local CPU_THRESHOLD=80
+    local MEMORY_THRESHOLD=80
+    local DISK_THRESHOLD=85
+
+    local DISK_PERCENT=${DISK_UTILIZATION%\%}
+    local WARNING_COUNT=0
+
+    if awk -v usage="$CPU_UTILIZATION" \
+        -v limit="$CPU_THRESHOLD" \
+        'BEGIN {exit !(usage >= limit)}'; then
+
+        echo "[WARNING] High CPU utilization: $CPU_UTILIZATION%"
+        WARNING_COUNT=$((WARNING_COUNT + 1))
+    fi
+
+    if awk -v usage="$MEMORY_UTILIZATION" \
+        -v limit="$MEMORY_THRESHOLD" \
+        'BEGIN {exit !(usage >= limit)}'; then
+
+        echo "[WARNING] High memory utilization: $MEMORY_UTILIZATION%"
+        WARNING_COUNT=$((WARNING_COUNT + 1))
+    fi
+
+    if (( DISK_PERCENT >= DISK_THRESHOLD )); then
+        echo "[WARNING] High disk utilization: $DISK_UTILIZATION"
+        WARNING_COUNT=$((WARNING_COUNT + 1))
+    fi
+
+    if (( WARNING_COUNT == 0 )); then
+        echo "[OK] All monitored resources are below warning thresholds."
+    fi
+    echo "Total warnings: $WARNING_COUNT"
 }
 
 generate_report(){
@@ -97,8 +138,21 @@ generate_report(){
     echo "Top 5 processes by memory usage: "
     echo "$TOP_MEM_PROCESSES"
     echo ""
+    echo "---------- HEALTH STATUS ----------"
+    check_health
+
+    echo ""
     echo "============= END OF REPORT ============"
 } 
+
+cleanup_old_reports(){
+    local RETENTION_DAYS=7
+    local RETENTION_MINUTES=$((RETENTION_DAYS * 24 * 60))
+    find "$REPORT_DIR" -maxdepth 1 -type f \
+        -name "health_*.log" \
+        -mmin "+$RETENTION_MINUTES" \
+        -print -delete
+}
 
 main(){
     initialize
@@ -107,10 +161,15 @@ main(){
     collect_disk
     collect_uptime
     collect_processes
-    
-    generate_report | tee "$REPORT_FILE"
 
-    echo ""
-    echo "Report saved to: $REPORT_FILE"
+    if generate_report | tee "$REPORT_FILE"; then
+        echo ""
+        echo "Report saved to: $REPORT_FILE"
+    else
+        echo "Error: Unable to generate or save report" >&2
+        exit 1
+    fi
+
+    cleanup_old_reports
 }
 main
